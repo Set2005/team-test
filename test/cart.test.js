@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addItem, removeItem, total, money } from '../src/cart.js';
+
+const mug = { id: 'mug', name: 'Mug', price: 1200 };
+
+test('adding the same product twice raises its quantity', () => {
+  assert.equal(addItem(addItem([], mug), mug)[0].quantity, 2);
+});
+
+test('removing the last one empties the cart', () => {
+  assert.deepEqual(removeItem(addItem([], mug), 'mug'), []);
+});
+
+test('the total counts every item', () => {
+  assert.equal(money(total(addItem(addItem([], mug), mug))), '$24.00');
+});
