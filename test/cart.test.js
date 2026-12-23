@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, total, money } from '../src/cart.js';
+import { addItem, removeItem, total, discount, money } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 
@@ -14,4 +14,8 @@ test('removing the last one empties the cart', () => {
 
 test('the total counts every item', () => {
   assert.equal(money(total(addItem(addItem([], mug), mug))), '$24.00');
+});
+
+test('a coupon takes its percentage off', () => {
+  assert.equal(discount(addItem(addItem([], mug), mug), 'welcome10'), 240);
 });

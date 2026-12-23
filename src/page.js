@@ -1,10 +1,11 @@
-import { addItem, removeItem, total, money } from './cart.js';
+import { addItem, removeItem, total, discount, money } from './cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
   { id: 'tea', name: 'Tea', price: 650 },
 ];
 let cart = [];
+const coupon = document.querySelector('#coupon');
 
 function row(text, label, onClick) {
   const li = document.createElement('li');
@@ -20,7 +21,8 @@ function draw() {
     row(`${p.name} ${money(p.price)}`, 'Add', () => { cart = addItem(cart, p); })));
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
     row(`${item.name} × ${item.quantity}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
-  document.querySelector('#total').textContent = money(total(cart));
+  document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
 }
 
+coupon.oninput = draw;
 draw();
