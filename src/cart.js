@@ -10,6 +10,10 @@ export function removeItem(cart, id) {
     .filter(item => item.quantity > 0);
 }
 
+export function emptyCart() {
+  return [];
+}
+
 export function total(cart) {
   return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }

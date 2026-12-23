@@ -1,4 +1,4 @@
-import { addItem, removeItem, total, money } from './cart.js';
+import { addItem, removeItem, emptyCart, total, money } from './cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
@@ -20,7 +20,9 @@ function draw() {
     row(`${p.name} ${money(p.price)}`, 'Add', () => { cart = addItem(cart, p); })));
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
     row(`${item.name} × ${item.quantity}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
+  document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart));
 }
 
+document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); draw(); };
 draw();
