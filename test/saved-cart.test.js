@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, emptyCart } from '../src/cart.js';
-import { saveCart, loadCart } from '../src/saved-cart.js';
+import { addItem, emptyCart, discount } from '../src/cart.js';
+import { saveCart, loadCart, saveCoupon, loadCoupon } from '../src/saved-cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -60,8 +60,29 @@ test('a saved cart shows the current price', () => {
   assert.equal(loadCart(products)[0].price, 1200);
 });
 
-test('the cart works when the browser blocks storage', () => {
+test('a saved coupon reads back as it was typed and still gives its discount', () => {
+  saveCart(addItem(addItem([], mug), mug));
+  saveCoupon(' Welcome10');
+  assert.equal(loadCoupon(), ' Welcome10');
+  assert.equal(discount(loadCart(products), loadCoupon()), 240);
+});
+
+test('a cleared coupon stays cleared', () => {
+  saveCoupon('WELCOME10');
+  saveCoupon('');
+  assert.equal(loadCoupon(), '');
+});
+
+test('a cart saved without a coupon still opens', () => {
+  localStorage.setItem('cart', '[{"id":"mug","quantity":2}]');
+  assert.deepEqual(loadCart(products), [{ ...mug, quantity: 2 }]);
+  assert.equal(loadCoupon(), '');
+});
+
+test('the cart and the coupon work when the browser blocks storage', () => {
   useStorage({ get() { throw new Error('blocked'); } });
   saveCart(addItem([], mug));
+  saveCoupon('HALF');
   assert.deepEqual(loadCart(products), []);
+  assert.equal(loadCoupon(), '');
 });

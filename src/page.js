@@ -1,5 +1,5 @@
 import { addItem, removeItem, emptyCart, total, discount, money } from './cart.js';
-import { saveCart, loadCart } from './saved-cart.js';
+import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
@@ -7,6 +7,7 @@ const products = [
 ];
 let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
+coupon.value = loadCoupon();
 
 function row(text, label, onClick) {
   const li = document.createElement('li');
@@ -30,8 +31,9 @@ function draw() {
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
   saveCart(cart);
+  saveCoupon(coupon.value);
 }
 
-document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); draw(); };
+document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); coupon.value = ''; draw(); };
 coupon.oninput = draw;
 draw();
