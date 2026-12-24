@@ -18,6 +18,19 @@ export function total(cart) {
   return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
+const coupons = {
+  WELCOME10: { percent: 10, minimum: 2000 },
+  HALF: { percent: 50, minimum: 5000 },
+};
+
+// Money off for a coupon, in whole cents. A cart of exactly the minimum qualifies.
+export function discount(cart, code) {
+  const coupon = coupons[code.trim().toUpperCase()];
+  const sum = total(cart);
+  if (!coupon || sum < coupon.minimum) return 0;
+  return Math.round(sum * coupon.percent / 100);
+}
+
 export function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }

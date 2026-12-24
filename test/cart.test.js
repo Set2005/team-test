@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, total, money } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, total, discount, money } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -15,6 +15,20 @@ test('removing the last one empties the cart', () => {
 
 test('the total counts every item', () => {
   assert.equal(money(total(addItem(addItem([], mug), mug))), '$24.00');
+});
+
+test('a coupon takes its percentage off', () => {
+  assert.equal(discount(addItem(addItem([], mug), mug), 'welcome10'), 240);
+});
+
+test('a cart of exactly the minimum gets the coupon, one below it does not', () => {
+  const cart = [{ ...mug, quantity: 2 }, { ...tea, quantity: 4 }];
+  assert.equal(money(total(cart) - discount(cart, 'HALF')), '$25.00');
+  assert.equal(discount(removeItem(cart, 'tea'), 'HALF'), 0);
+});
+
+test('the discount on an uneven price is whole cents', () => {
+  assert.equal(discount([{ id: 'pen', name: 'Pen', price: 2005, quantity: 1 }], 'WELCOME10'), 201);
 });
 
 test('emptying a cart with several items removes them all and the total is $0.00', () => {
