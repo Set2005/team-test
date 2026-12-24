@@ -1,11 +1,16 @@
 const cartKey = 'cart';
+const couponKey = 'coupon';
 
-export function saveCart(cart) {
+function save(key, text) {
   try {
-    localStorage.setItem(cartKey, JSON.stringify(cart.map(({ id, quantity }) => ({ id, quantity }))));
+    localStorage.setItem(key, text);
   } catch {
     // Storage can be full or blocked by the browser; the shop works without it.
   }
+}
+
+export function saveCart(cart) {
+  save(cartKey, JSON.stringify(cart.map(({ id, quantity }) => ({ id, quantity }))));
 }
 
 // Names and prices come from the products on sale, so a saved cart never shows an old price.
@@ -17,5 +22,17 @@ export function loadCart(products) {
     });
   } catch {
     return [];
+  }
+}
+
+export function saveCoupon(code) {
+  save(couponKey, code);
+}
+
+export function loadCoupon() {
+  try {
+    return localStorage.getItem(couponKey) ?? '';
+  } catch {
+    return '';
   }
 }
