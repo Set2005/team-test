@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, total, discount, money } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, total, discount, money } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
+const tea = { id: 'tea', name: 'Tea', price: 650 };
 
 test('adding the same product twice raises its quantity', () => {
   assert.equal(addItem(addItem([], mug), mug)[0].quantity, 2);
@@ -21,11 +22,19 @@ test('a coupon takes its percentage off', () => {
 });
 
 test('a cart of exactly the minimum gets the coupon, one below it does not', () => {
-  const cart = [{ ...mug, quantity: 2 }, { id: 'tea', name: 'Tea', price: 650, quantity: 4 }];
+  const cart = [{ ...mug, quantity: 2 }, { ...tea, quantity: 4 }];
   assert.equal(money(total(cart) - discount(cart, 'HALF')), '$25.00');
   assert.equal(discount(removeItem(cart, 'tea'), 'HALF'), 0);
 });
 
 test('the discount on an uneven price is whole cents', () => {
   assert.equal(discount([{ id: 'pen', name: 'Pen', price: 2005, quantity: 1 }], 'WELCOME10'), 201);
+});
+
+test('emptying a cart with several items removes them all and the total is $0.00', () => {
+  const full = addItem(addItem(addItem([], mug), mug), tea);
+  assert.equal(money(total(full)), '$30.50');
+  const emptied = emptyCart();
+  assert.deepEqual(emptied, []);
+  assert.equal(money(total(emptied)), '$0.00');
 });
