@@ -19,3 +19,13 @@ test('the total counts every item', () => {
 test('a coupon takes its percentage off', () => {
   assert.equal(discount(addItem(addItem([], mug), mug), 'welcome10'), 240);
 });
+
+test('a cart of exactly the minimum gets the coupon, one below it does not', () => {
+  const cart = [{ ...mug, quantity: 2 }, { id: 'tea', name: 'Tea', price: 650, quantity: 4 }];
+  assert.equal(money(total(cart) - discount(cart, 'HALF')), '$25.00');
+  assert.equal(discount(removeItem(cart, 'tea'), 'HALF'), 0);
+});
+
+test('the discount on an uneven price is whole cents', () => {
+  assert.equal(discount([{ id: 'pen', name: 'Pen', price: 2005, quantity: 1 }], 'WELCOME10'), 201);
+});

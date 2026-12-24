@@ -23,8 +23,8 @@ const coupons = {
 export function discount(cart, code) {
   const coupon = coupons[code.trim().toUpperCase()];
   const sum = total(cart);
-  if (!coupon || sum <= coupon.minimum) return 0;
-  return Math.round(sum * coupon.percent) / 100;
+  if (!coupon || sum < coupon.minimum) return 0;
+  return Math.round(sum * coupon.percent / 100);
 }
 
 export function money(cents) {
