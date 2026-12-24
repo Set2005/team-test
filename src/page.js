@@ -21,6 +21,11 @@ function draw() {
     row(`${p.name} ${money(p.price)}`, 'Add', () => { cart = addItem(cart, p); })));
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
     row(`${item.name} × ${item.quantity}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
+  if (cart.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'Your cart is empty.';
+    document.querySelector('#cart').append(li);
+  }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
 }
