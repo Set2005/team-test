@@ -14,8 +14,12 @@ export function emptyCart() {
   return [];
 }
 
+export function lineTotal(item) {
+  return item.price * item.quantity;
+}
+
 export function total(cart) {
-  return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return cart.reduce((sum, item) => sum + lineTotal(item), 0);
 }
 
 const coupons = {
