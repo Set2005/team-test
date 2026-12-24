@@ -9,7 +9,9 @@ const files = {
 
 const port = Number(process.env.PORT) || 4173;
 createServer(async (req, res) => {
-  const file = files[req.url.split('?')[0]];
+  const path = req.url.split('?')[0];
+  if (path === '/health') return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
+  const file = files[path];
   if (!file) return res.writeHead(404).end('Not found');
   res.writeHead(200, { 'Content-Type': file[1] }).end(await readFile(new URL(file[0], import.meta.url)));
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
