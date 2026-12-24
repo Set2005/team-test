@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, itemCount, total, discount, money } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -19,6 +19,14 @@ test('the item count adds up quantities and follows adding, removing and emptyin
   assert.equal(itemCount(cart), 3);
   assert.equal(itemCount(removeItem(cart, 'mug')), 2);
   assert.equal(itemCount(emptyCart()), 0);
+});
+
+test('a line costs its price times its quantity, and follows adding and removing', () => {
+  const cart = addItem(addItem(addItem([], mug), mug), tea);
+  assert.equal(money(lineTotal(cart[0])), '$24.00');
+  assert.equal(money(lineTotal(cart[1])), '$6.50');
+  assert.equal(money(lineTotal(addItem(cart, mug)[0])), '$36.00');
+  assert.equal(money(lineTotal(removeItem(cart, 'mug')[0])), '$12.00');
 });
 
 test('the total counts every item', () => {

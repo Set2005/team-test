@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/cart.test.js"
+    "test": "node --test"
   }
 }

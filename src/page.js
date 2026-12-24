@@ -1,11 +1,13 @@
-import { addItem, removeItem, emptyCart, itemCount, total, discount, money } from './cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money } from './cart.js';
+import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
   { id: 'tea', name: 'Tea', price: 650 },
 ];
-let cart = [];
+let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
+coupon.value = loadCoupon();
 
 function row(text, label, onClick) {
   const li = document.createElement('li');
@@ -22,7 +24,7 @@ function draw() {
   const count = itemCount(cart);
   document.querySelector('#cart-heading').textContent = count ? `Cart (${count})` : 'Cart';
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
-    row(`${item.name} × ${item.quantity}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
+    row(`${item.name} × ${item.quantity} ${money(lineTotal(item))}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
   if (cart.length === 0) {
     const li = document.createElement('li');
     li.textContent = 'Your cart is empty.';
@@ -30,8 +32,10 @@ function draw() {
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
+  saveCart(cart);
+  saveCoupon(coupon.value);
 }
 
-document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); draw(); };
+document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); coupon.value = ''; draw(); };
 coupon.oninput = draw;
 draw();
