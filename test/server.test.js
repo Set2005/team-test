@@ -1,0 +1,57 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+
+const root = new URL('../', import.meta.url);
+let server;
+let address;
+
+before(async () => {
+  const probe = createServer().listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  probe.close();
+  await once(probe, 'close');
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await Promise.race([
+    once(server.stdout, 'data'),
+    once(server, 'exit').then(([code]) => { throw new Error(`the server stopped with code ${code}`); }),
+  ]);
+  address = `http://127.0.0.1:${port}`;
+});
+
+after(() => server?.kill());
+
+test('GET /health answers 200 with the text "ok"', async () => {
+  const response = await fetch(`${address}/health`);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'ok');
+});
+
+test('the shop page and its scripts are served as before', async () => {
+  const expected = {
+    '/': ['index.html', 'text/html; charset=utf-8'],
+    '/?from=mail': ['index.html', 'text/html; charset=utf-8'],
+    '/src/cart.js': ['src/cart.js', 'text/javascript'],
+    '/src/page.js': ['src/page.js', 'text/javascript'],
+  };
+  for (const [path, [file, type]] of Object.entries(expected)) {
+    const response = await fetch(address + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('content-type'), type, path);
+    assert.equal(await response.text(), await readFile(new URL(file, root), 'utf8'), path);
+  }
+});
+
+test('an unknown address answers 404', async () => {
+  const response = await fetch(`${address}/healthy`);
+  assert.equal(response.status, 404);
+  assert.equal(await response.text(), 'Not found');
+});
