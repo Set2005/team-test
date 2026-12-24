@@ -1,10 +1,11 @@
 import { addItem, removeItem, emptyCart, total, discount, money } from './cart.js';
+import { saveCart, loadCart } from './saved-cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
   { id: 'tea', name: 'Tea', price: 650 },
 ];
-let cart = [];
+let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
 
 function row(text, label, onClick) {
@@ -28,6 +29,7 @@ function draw() {
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
+  saveCart(cart);
 }
 
 document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); draw(); };
