@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, lineTotal, total, discount, money } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -11,6 +11,14 @@ test('adding the same product twice raises its quantity', () => {
 
 test('removing the last one empties the cart', () => {
   assert.deepEqual(removeItem(addItem([], mug), 'mug'), []);
+});
+
+test('the item count adds up quantities and follows adding, removing and emptying', () => {
+  assert.equal(itemCount([]), 0);
+  const cart = addItem(addItem(addItem([], mug), mug), tea);
+  assert.equal(itemCount(cart), 3);
+  assert.equal(itemCount(removeItem(cart, 'mug')), 2);
+  assert.equal(itemCount(emptyCart()), 0);
 });
 
 test('a line costs its price times its quantity, and follows adding and removing', () => {

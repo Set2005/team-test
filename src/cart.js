@@ -14,6 +14,10 @@ export function emptyCart() {
   return [];
 }
 
+export function itemCount(cart) {
+  return cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
 export function lineTotal(item) {
   return item.price * item.quantity;
 }
