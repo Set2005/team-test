@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/src/cart.js': ['src/cart.js', 'text/javascript'],
+  '/src/saved-cart.js': ['src/saved-cart.js', 'text/javascript'],
   '/src/page.js': ['src/page.js', 'text/javascript'],
 };
 
