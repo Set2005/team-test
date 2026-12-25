@@ -43,6 +43,12 @@ export function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+// What the cart page says a coupon saves.
+export function savingNote(cart, code) {
+  const saved = discount(cart, code);
+  return saved > 0 ? `You save ${money(saved)}` : '';
+}
+
 const freeDeliveryFrom = 5000;
 
 // What the cart page says about free delivery.
