@@ -1,3 +1,5 @@
+import { maxPerProduct } from './cart.js';
+
 const cartKey = 'cart';
 const couponKey = 'coupon';
 
@@ -18,7 +20,7 @@ export function loadCart(products) {
   try {
     return JSON.parse(localStorage.getItem(cartKey)).flatMap(({ id, quantity }) => {
       const product = products.find(p => p.id === id);
-      return product && Number.isInteger(quantity) && quantity > 0 ? [{ ...product, quantity }] : [];
+      return product && Number.isInteger(quantity) && quantity > 0 ? [{ ...product, quantity: Math.min(quantity, maxPerProduct) }] : [];
     });
   } catch {
     return [];

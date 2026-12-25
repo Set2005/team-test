@@ -113,6 +113,19 @@ test('the coupon note follows the cart after the field is left', async () => {
   assert.equal(shop.note(), '');
 });
 
+test('the Add button of a product stops at ten, and works again after removing one', async () => {
+  const shop = await openShop({ mugs: 9 });
+  const disabled = () => shop.products().slice(0, 2).map(product => product.add.disabled);
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
+  assert.deepEqual(disabled(), [true, false]);
+  shop.removeMug();
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
+});
+
 test('leaving the field keeps the button that is being clicked', async () => {
   const shop = await openShop({ mugs: 1 });
   shop.change('NOPE');
@@ -126,4 +139,16 @@ test('a saved coupon counts as finished', async () => {
   assert.equal((await openShop({ mugs: 1, coupon: 'WELCOME10' })).note(), tooSmall);
   assert.equal((await openShop({ mugs: 2, coupon: 'WELCOME10' })).note(), '');
   assert.equal((await openShop({ mugs: 1 })).note(), '');
+});
+
+test('coffee is sold after tea and can be added to a cart saved before it was', async () => {
+  const shop = await openShop({ mugs: 2 });
+  assert.equal(shop.text('#cart-heading'), 'Cart (2)');
+  assert.equal(shop.text('#total'), '$24.00');
+  const [, tea, coffee] = shop.products();
+  assert.match(tea.text, /^Tea /);
+  assert.equal(coffee.text, 'Coffee $9.00');
+  coffee.add.onclick();
+  assert.equal(shop.text('#cart-heading'), 'Cart (3)');
+  assert.equal(shop.text('#total'), '$33.00');
 });

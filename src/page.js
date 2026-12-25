@@ -1,19 +1,21 @@
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
+import { canAdd, addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
 import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
   { id: 'tea', name: 'Tea', price: 650 },
+  { id: 'coffee', name: 'Coffee', price: 900 },
 ];
 let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
 coupon.value = loadCoupon();
 let typingCoupon = false;
 
-function row(text, label, onClick) {
+function row(text, label, onClick, disabled = false) {
   const li = document.createElement('li');
   const button = document.createElement('button');
   button.textContent = label;
+  button.disabled = disabled;
   button.onclick = () => { onClick(); draw(); };
   li.append(text, button);
   return li;
@@ -33,7 +35,7 @@ function finishCoupon() {
 
 function draw() {
   document.querySelector('#products').replaceChildren(...products.map(p =>
-    row(productLabel(cart, p), 'Add', () => { cart = addItem(cart, p); })));
+    row(productLabel(cart, p), 'Add', () => { cart = addItem(cart, p); }, !canAdd(cart, p))));
   const count = itemCount(cart);
   document.querySelector('#cart-heading').textContent = count ? `Cart (${count})` : 'Cart';
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
