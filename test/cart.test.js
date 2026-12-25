@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, deliveryNote } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, deliveryNote } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -70,4 +70,20 @@ test('a cart of exactly $50.00 has free delivery, one below it does not', () => 
 test('the delivery note counts the amount to pay after the coupon', () => {
   assert.equal(deliveryNote([{ ...mug, quantity: 5 }], 'HALF'), '$20.00 more for free delivery');
   assert.equal(deliveryNote([{ ...mug, quantity: 5 }], 'WELCOME10'), 'Free delivery');
+});
+
+test('the saving note says what the coupon saves and follows the cart and the coupon', () => {
+  const cart = addItem(addItem([], mug), mug);
+  assert.equal(savingNote(cart, 'WELCOME10'), 'You save $2.40');
+  assert.equal(savingNote(addItem(cart, tea), 'WELCOME10'), 'You save $3.05');
+  assert.equal(savingNote([{ ...mug, quantity: 5 }], 'HALF'), 'You save $30.00');
+});
+
+test('there is no saving note without a coupon that applies', () => {
+  const cart = addItem(addItem([], mug), mug);
+  assert.equal(savingNote(cart, ''), '');
+  assert.equal(savingNote(cart, 'NOPE'), '');
+  assert.equal(savingNote(cart, 'HALF'), '');
+  assert.equal(savingNote(removeItem(cart, 'mug'), 'WELCOME10'), '');
+  assert.equal(savingNote([], 'WELCOME10'), '');
 });
