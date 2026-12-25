@@ -32,6 +32,7 @@ function draw() {
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#delivery').textContent = deliveryNote(cart, coupon.value);
+  document.querySelector('#total-line').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
   const saving = document.querySelector('#saving');
   saving.textContent = savingNote(cart, coupon.value);
