@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const unknown = 'We do not know this coupon.';
+const tooSmall = 'This coupon needs a cart of $20.00 or more.';
+let visits = 0;
+
+function element() {
+  return {
+    value: '', textContent: '', hidden: false, children: [],
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  };
+}
+
+async function openShop({ mugs = 0, coupon = '' } = {}) {
+  const saved = new Map([['cart', JSON.stringify([{ id: 'mug', quantity: mugs }])], ['coupon', coupon]]);
+  globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, text) => saved.set(key, text) };
+  const elements = {};
+  const find = selector => (elements[selector] ??= element());
+  globalThis.document = { querySelector: find, createElement: element };
+  await import(`../src/page.js?visit=${++visits}`);
+  const field = find('#coupon');
+  const button = list => find(list).children[0].children[1];
+  return {
+    note() {
+      const { hidden, textContent } = find('#coupon-note');
+      assert.equal(hidden, textContent === '');
+      return textContent;
+    },
+    text: selector => find(selector).textContent,
+    change(code) { field.value = code; field.oninput(); },
+    leave: () => field.onblur(),
+    press: key => field.onkeydown({ key }),
+    code: () => field.value,
+    addButton: () => button('#products'),
+    addMug: () => button('#products').onclick(),
+    removeMug: () => button('#cart').onclick(),
+    empty: () => find('#empty-cart').onclick(),
+  };
+}
+
+test('typing a valid coupon never calls it unknown, and the amounts follow', async () => {
+  const shop = await openShop({ mugs: 2 });
+  for (let end = 1; end <= 'WELCOME10'.length; end++) {
+    shop.change('WELCOME10'.slice(0, end));
+    assert.equal(shop.note(), '');
+  }
+  assert.equal(shop.text('#total'), '$21.60');
+  assert.equal(shop.text('#saving'), 'You save $2.40');
+  assert.equal(shop.text('#delivery'), '$28.40 more for free delivery');
+});
+
+test('an unknown coupon is named once the visitor leaves the field or presses Enter', async () => {
+  const shop = await openShop({ mugs: 2 });
+  for (const finish of [shop.leave, () => shop.press('Enter')]) {
+    shop.change('NOPE');
+    assert.equal(shop.note(), '');
+    shop.press('E');
+    assert.equal(shop.note(), '');
+    finish();
+    assert.equal(shop.note(), unknown);
+    shop.change('NOPE2');
+    assert.equal(shop.note(), '');
+    shop.change('NOPE');
+    assert.equal(shop.note(), '');
+    finish();
+    assert.equal(shop.note(), unknown);
+  }
+});
+
+test('the smallest cart for a coupon is named while typing', async () => {
+  const shop = await openShop({ mugs: 1 });
+  shop.change('WELCOME1');
+  assert.equal(shop.note(), '');
+  shop.change('WELCOME10');
+  assert.equal(shop.note(), tooSmall);
+});
+
+test('the coupon note follows the cart after the field is left', async () => {
+  const shop = await openShop({ mugs: 1 });
+  shop.change('NOPE');
+  shop.leave();
+  shop.addMug();
+  assert.equal(shop.note(), unknown);
+  shop.removeMug();
+  assert.equal(shop.note(), unknown);
+  shop.change('WELCOME10');
+  shop.leave();
+  shop.addMug();
+  assert.equal(shop.note(), '');
+  shop.removeMug();
+  assert.equal(shop.note(), tooSmall);
+  shop.empty();
+  assert.equal(shop.code(), '');
+  assert.equal(shop.note(), '');
+});
+
+test('leaving the field keeps the button that is being clicked', async () => {
+  const shop = await openShop({ mugs: 1 });
+  shop.change('NOPE');
+  const pressed = shop.addButton();
+  shop.leave();
+  assert.ok(shop.addButton() === pressed);
+});
+
+test('a saved coupon counts as finished', async () => {
+  assert.equal((await openShop({ mugs: 1, coupon: 'NOPE' })).note(), unknown);
+  assert.equal((await openShop({ mugs: 1, coupon: 'WELCOME10' })).note(), tooSmall);
+  assert.equal((await openShop({ mugs: 2, coupon: 'WELCOME10' })).note(), '');
+  assert.equal((await openShop({ mugs: 1 })).note(), '');
+});

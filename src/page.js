@@ -8,6 +8,7 @@ const products = [
 let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
 coupon.value = loadCoupon();
+let typingCoupon = false;
 
 function row(text, label, onClick) {
   const li = document.createElement('li');
@@ -16,6 +17,18 @@ function row(text, label, onClick) {
   button.onclick = () => { onClick(); draw(); };
   li.append(text, button);
   return li;
+}
+
+function drawCouponNote() {
+  const note = document.querySelector('#coupon-note');
+  note.textContent = couponNote(cart, coupon.value, typingCoupon);
+  note.hidden = note.textContent === '';
+}
+
+// Draws only the note: a full draw on blur would replace the button being clicked and lose the click.
+function finishCoupon() {
+  typingCoupon = false;
+  drawCouponNote();
 }
 
 function draw() {
@@ -37,13 +50,13 @@ function draw() {
   const saving = document.querySelector('#saving');
   saving.textContent = savingNote(cart, coupon.value);
   saving.hidden = saving.textContent === '';
-  const note = document.querySelector('#coupon-note');
-  note.textContent = couponNote(cart, coupon.value);
-  note.hidden = note.textContent === '';
+  drawCouponNote();
   saveCart(cart);
   saveCoupon(coupon.value);
 }
 
 document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); coupon.value = ''; draw(); };
-coupon.oninput = draw;
+coupon.oninput = () => { typingCoupon = true; draw(); };
+coupon.onblur = finishCoupon;
+coupon.onkeydown = event => { if (event.key === 'Enter') finishCoupon(); };
 draw();
