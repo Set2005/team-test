@@ -33,6 +33,7 @@ async function openShop({ mugs = 0, coupon = '' } = {}) {
     leave: () => field.onblur(),
     press: key => field.onkeydown({ key }),
     code: () => field.value,
+    products: () => find('#products').children.map(({ children: [text, add] }) => ({ text, add })),
     addButton: () => button('#products'),
     addMug: () => button('#products').onclick(),
     removeMug: () => button('#cart').onclick(),
@@ -109,4 +110,16 @@ test('a saved coupon counts as finished', async () => {
   assert.equal((await openShop({ mugs: 1, coupon: 'WELCOME10' })).note(), tooSmall);
   assert.equal((await openShop({ mugs: 2, coupon: 'WELCOME10' })).note(), '');
   assert.equal((await openShop({ mugs: 1 })).note(), '');
+});
+
+test('coffee is sold after tea and can be added to a cart saved before it was', async () => {
+  const shop = await openShop({ mugs: 2 });
+  assert.equal(shop.text('#cart-heading'), 'Cart (2)');
+  assert.equal(shop.text('#total'), '$24.00');
+  const [, tea, coffee] = shop.products();
+  assert.match(tea.text, /^Tea /);
+  assert.equal(coffee.text, 'Coffee $9.00');
+  coffee.add.onclick();
+  assert.equal(shop.text('#cart-heading'), 'Cart (3)');
+  assert.equal(shop.text('#total'), '$33.00');
 });
