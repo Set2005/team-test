@@ -1,5 +1,9 @@
+// The most of one product a visitor can put in the cart.
+export const mostPerProduct = 10;
+
 export function addItem(cart, product) {
   const found = cart.find(item => item.id === product.id);
+  if (found && found.quantity > mostPerProduct) return cart;
   if (found) return cart.map(item => (item === found ? { ...item, quantity: item.quantity + 1 } : item));
   return [...cart, { ...product, quantity: 1 }];
 }
