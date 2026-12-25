@@ -60,3 +60,9 @@ test('the delivery note says what is missing, or that delivery is free', () => {
   assert.equal(deliveryNote([{ ...mug, quantity: 2 }]), '$26.00 more for free delivery');
   assert.equal(deliveryNote([{ ...mug, quantity: 5 }]), 'Free delivery');
 });
+
+test('a cart of exactly $50.00 has free delivery, one below it does not', () => {
+  const cart = [{ ...mug, quantity: 2 }, { ...tea, quantity: 4 }];
+  assert.equal(deliveryNote(cart), 'Free delivery');
+  assert.equal(deliveryNote(removeItem(cart, 'tea')), '$6.50 more for free delivery');
+});

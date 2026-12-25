@@ -49,5 +49,5 @@ const freeDeliveryFrom = 5000;
 export function deliveryNote(cart) {
   if (cart.length === 0) return '';
   const missing = freeDeliveryFrom - total(cart);
-  return missing < 0 ? 'Free delivery' : `${money(missing)} more for free delivery`;
+  return missing <= 0 ? 'Free delivery' : `${money(missing)} more for free delivery`;
 }
