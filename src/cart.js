@@ -54,10 +54,10 @@ export function savingNote(cart, code) {
 }
 
 // What the cart page says when a coupon takes nothing off.
-export function couponNote(cart, code) {
+export function couponNote(cart, code, typing = false) {
   if (code.trim() === '') return '';
   const coupon = findCoupon(code);
-  if (!coupon) return 'We do not know this coupon.';
+  if (!coupon) return typing ? '' : 'We do not know this coupon.';
   return total(cart) < coupon.minimum ? `This coupon needs a cart of ${money(coupon.minimum)} or more.` : '';
 }
 
