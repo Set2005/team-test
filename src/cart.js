@@ -54,6 +54,13 @@ export function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+// What the products list says about a product.
+export function productLabel(cart, product) {
+  const inCart = cart.find(item => item.id === product.id);
+  const label = `${product.name} ${money(product.price)}`;
+  return inCart ? `${label} (${inCart.quantity} in cart)` : label;
+}
+
 // What the cart page says a coupon saves.
 export function savingNote(cart, code) {
   const saved = discount(cart, code);
