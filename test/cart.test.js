@@ -1,12 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, couponNote, deliveryNote } from '../src/cart.js';
+import { canAdd, addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, couponNote, deliveryNote } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
 
 test('adding the same product twice raises its quantity', () => {
   assert.equal(addItem(addItem([], mug), mug)[0].quantity, 2);
+});
+
+test('a cart holds at most ten of one product', () => {
+  const nine = [{ ...mug, quantity: 9 }];
+  assert.equal(canAdd(nine, mug), true);
+  const ten = addItem(nine, mug);
+  assert.equal(ten[0].quantity, 10);
+  assert.equal(canAdd(ten, mug), false);
+  assert.deepEqual(addItem(ten, mug), ten);
+  assert.equal(canAdd(ten, tea), true);
+  assert.equal(canAdd(removeItem(ten, 'mug'), mug), true);
 });
 
 test('removing the last one empties the cart', () => {

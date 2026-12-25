@@ -1,4 +1,11 @@
+export const maxPerProduct = 10;
+
+export function canAdd(cart, product) {
+  return !cart.some(item => item.id === product.id && item.quantity >= maxPerProduct);
+}
+
 export function addItem(cart, product) {
+  if (!canAdd(cart, product)) return cart;
   const found = cart.find(item => item.id === product.id);
   if (found) return cart.map(item => (item === found ? { ...item, quantity: item.quantity + 1 } : item));
   return [...cart, { ...product, quantity: 1 }];

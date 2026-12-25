@@ -97,6 +97,19 @@ test('the coupon note follows the cart after the field is left', async () => {
   assert.equal(shop.note(), '');
 });
 
+test('the Add button of a product stops at ten, and works again after removing one', async () => {
+  const shop = await openShop({ mugs: 9 });
+  const disabled = () => shop.products().slice(0, 2).map(product => product.add.disabled);
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
+  assert.deepEqual(disabled(), [true, false]);
+  shop.removeMug();
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
+});
+
 test('leaving the field keeps the button that is being clicked', async () => {
   const shop = await openShop({ mugs: 1 });
   shop.change('NOPE');

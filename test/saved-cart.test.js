@@ -55,6 +55,11 @@ test('lines with an unknown product or an impossible quantity are left out', () 
   assert.deepEqual(loadCart(products), [{ ...mug, quantity: 2 }]);
 });
 
+test('a saved cart with more than ten of a product opens with ten', () => {
+  localStorage.setItem('cart', '[{"id":"mug","quantity":14},{"id":"tea","quantity":10}]');
+  assert.deepEqual(loadCart(products), [{ ...mug, quantity: 10 }, { ...tea, quantity: 10 }]);
+});
+
 test('a saved cart shows the current price', () => {
   saveCart(addItem([], { ...mug, price: 900 }));
   assert.equal(loadCart(products)[0].price, 1200);
