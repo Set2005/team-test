@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, deliveryNote } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, couponNote, deliveryNote } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -86,4 +86,25 @@ test('there is no saving note without a coupon that applies', () => {
   assert.equal(savingNote(cart, 'HALF'), '');
   assert.equal(savingNote(removeItem(cart, 'mug'), 'WELCOME10'), '');
   assert.equal(savingNote([], 'WELCOME10'), '');
+});
+
+test('the coupon note says when we do not have the code', () => {
+  assert.equal(couponNote([{ ...mug, quantity: 2 }], 'NOPE'), 'We do not know this coupon.');
+  assert.equal(couponNote([], 'NOPE'), 'We do not know this coupon.');
+});
+
+test('the coupon note says how much the cart has to come to', () => {
+  assert.equal(couponNote([{ ...mug, quantity: 1 }], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more.');
+  assert.equal(couponNote([{ ...mug, quantity: 1 }], ' welcome10 '), 'This coupon needs a cart of $20.00 or more.');
+  assert.equal(couponNote([{ ...mug, quantity: 2 }], 'HALF'), 'This coupon needs a cart of $50.00 or more.');
+  assert.equal(couponNote([], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more.');
+});
+
+test('there is no coupon note when the field is empty or the coupon counts', () => {
+  const cart = [{ ...mug, quantity: 2 }, { ...tea, quantity: 4 }];
+  assert.equal(couponNote(cart, ''), '');
+  assert.equal(couponNote(cart, '  '), '');
+  assert.equal(couponNote([], ''), '');
+  assert.equal(couponNote(cart, 'WELCOME10'), '');
+  assert.equal(couponNote(cart, 'HALF'), '');
 });

@@ -31,9 +31,13 @@ const coupons = {
   HALF: { percent: 50, minimum: 5000 },
 };
 
+function findCoupon(code) {
+  return coupons[code.trim().toUpperCase()];
+}
+
 // Money off for a coupon, in whole cents. A cart of exactly the minimum qualifies.
 export function discount(cart, code) {
-  const coupon = coupons[code.trim().toUpperCase()];
+  const coupon = findCoupon(code);
   const sum = total(cart);
   if (!coupon || sum < coupon.minimum) return 0;
   return Math.round(sum * coupon.percent / 100);
@@ -47,6 +51,14 @@ export function money(cents) {
 export function savingNote(cart, code) {
   const saved = discount(cart, code);
   return saved > 0 ? `You save ${money(saved)}` : '';
+}
+
+// What the cart page says when a coupon takes nothing off.
+export function couponNote(cart, code) {
+  if (code.trim() === '') return '';
+  const coupon = findCoupon(code);
+  if (!coupon) return 'We do not know this coupon.';
+  return total(cart) < coupon.minimum ? `This coupon needs a cart of ${money(coupon.minimum)} or more.` : '';
 }
 
 const freeDeliveryFrom = 5000;
