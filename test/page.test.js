@@ -33,6 +33,7 @@ async function openShop({ mugs = 0, coupon = '' } = {}) {
     leave: () => field.onblur(),
     press: key => field.onkeydown({ key }),
     code: () => field.value,
+    products: () => find('#products').children.map(({ children: [text, add] }) => ({ text, add })),
     addButton: () => button('#products'),
     addMug: () => button('#products').onclick(),
     removeMug: () => button('#cart').onclick(),
@@ -94,6 +95,19 @@ test('the coupon note follows the cart after the field is left', async () => {
   shop.empty();
   assert.equal(shop.code(), '');
   assert.equal(shop.note(), '');
+});
+
+test('the Add button of a product stops at ten, and works again after removing one', async () => {
+  const shop = await openShop({ mugs: 9 });
+  const disabled = () => shop.products().slice(0, 2).map(product => product.add.disabled);
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
+  assert.deepEqual(disabled(), [true, false]);
+  shop.removeMug();
+  assert.deepEqual(disabled(), [false, false]);
+  shop.addMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart (10)');
 });
 
 test('leaving the field keeps the button that is being clicked', async () => {
