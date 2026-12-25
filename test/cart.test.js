@@ -87,3 +87,8 @@ test('there is no saving note without a coupon that applies', () => {
   assert.equal(savingNote(removeItem(cart, 'mug'), 'WELCOME10'), '');
   assert.equal(savingNote([], 'WELCOME10'), '');
 });
+
+test('a product stops being added once the cart is full of it', () => {
+  const full = [{ id: 'tea', price: 100, quantity: 30 }];
+  assert.deepEqual(addItem(full, { id: 'tea', price: 100 }), full);
+});
