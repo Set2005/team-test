@@ -4,6 +4,7 @@ import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 const products = [
   { id: 'mug', name: 'Mug', price: 1200 },
   { id: 'tea', name: 'Tea', price: 650 },
+  { id: 'coffee', name: 'Coffee', price: 900 },
 ];
 let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
