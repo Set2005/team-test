@@ -1,4 +1,4 @@
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, savingNote, couponNote, deliveryNote } from './cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
 import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 
 const products = [
@@ -33,7 +33,7 @@ function finishCoupon() {
 
 function draw() {
   document.querySelector('#products').replaceChildren(...products.map(p =>
-    row(`${p.name} ${money(p.price)}`, 'Add', () => { cart = addItem(cart, p); })));
+    row(productLabel(cart, p), 'Add', () => { cart = addItem(cart, p); })));
   const count = itemCount(cart);
   document.querySelector('#cart-heading').textContent = count ? `Cart (${count})` : 'Cart';
   document.querySelector('#cart').replaceChildren(...cart.map(item =>

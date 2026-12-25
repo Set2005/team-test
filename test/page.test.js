@@ -33,12 +33,29 @@ async function openShop({ mugs = 0, coupon = '' } = {}) {
     leave: () => field.onblur(),
     press: key => field.onkeydown({ key }),
     code: () => field.value,
+    products: () => find('#products').children.map(({ children: [text, add] }) => ({ text, add })),
     addButton: () => button('#products'),
     addMug: () => button('#products').onclick(),
     removeMug: () => button('#cart').onclick(),
     empty: () => find('#empty-cart').onclick(),
   };
 }
+
+test('each product shows how many are in the cart, and follows adding, removing and emptying', async () => {
+  const shop = await openShop({ mugs: 1 });
+  const labels = () => shop.products().slice(0, 2).map(product => product.text);
+  assert.deepEqual(labels(), ['Mug $12.00 (1 in cart)', 'Tea $6.50']);
+  shop.addMug();
+  assert.deepEqual(labels(), ['Mug $12.00 (2 in cart)', 'Tea $6.50']);
+  shop.products()[1].add.onclick();
+  assert.deepEqual(labels(), ['Mug $12.00 (2 in cart)', 'Tea $6.50 (1 in cart)']);
+  shop.removeMug();
+  assert.deepEqual(labels(), ['Mug $12.00 (1 in cart)', 'Tea $6.50 (1 in cart)']);
+  shop.removeMug();
+  assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50 (1 in cart)']);
+  shop.empty();
+  assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50']);
+});
 
 test('typing a valid coupon never calls it unknown, and the amounts follow', async () => {
   const shop = await openShop({ mugs: 2 });
