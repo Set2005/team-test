@@ -1,4 +1,4 @@
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money } from './cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, deliveryNote } from './cart.js';
 import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 
 const products = [
@@ -31,6 +31,7 @@ function draw() {
     document.querySelector('#cart').append(li);
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
+  document.querySelector('#delivery').textContent = deliveryNote(cart);
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
   saveCart(cart);
   saveCoupon(coupon.value);

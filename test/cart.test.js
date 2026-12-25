@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money } from '../src/cart.js';
+import { addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, deliveryNote } from '../src/cart.js';
 
 const mug = { id: 'mug', name: 'Mug', price: 1200 };
 const tea = { id: 'tea', name: 'Tea', price: 650 };
@@ -53,4 +53,10 @@ test('emptying a cart with several items removes them all and the total is $0.00
   const emptied = emptyCart();
   assert.deepEqual(emptied, []);
   assert.equal(money(total(emptied)), '$0.00');
+});
+
+test('the delivery note says what is missing, or that delivery is free', () => {
+  assert.equal(deliveryNote([]), '');
+  assert.equal(deliveryNote([{ ...mug, quantity: 2 }]), '$26.00 more for free delivery');
+  assert.equal(deliveryNote([{ ...mug, quantity: 5 }]), 'Free delivery');
 });

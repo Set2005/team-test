@@ -42,3 +42,12 @@ export function discount(cart, code) {
 export function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
+
+const freeDeliveryFrom = 5000;
+
+// What the cart page says about free delivery.
+export function deliveryNote(cart) {
+  if (cart.length === 0) return '';
+  const missing = freeDeliveryFrom - total(cart);
+  return missing < 0 ? 'Free delivery' : `${money(missing)} more for free delivery`;
+}
