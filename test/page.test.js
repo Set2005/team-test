@@ -29,6 +29,7 @@ async function openShop({ mugs = 0, coupon = '' } = {}) {
       return textContent;
     },
     text: selector => find(selector).textContent,
+    hidden: selector => find(selector).hidden,
     change(code) { field.value = code; field.oninput(); },
     leave: () => field.onblur(),
     press: key => field.onkeydown({ key }),
@@ -58,6 +59,21 @@ test('each product shows how many are in the cart, and follows adding, removing 
   assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50 (1 in cart)']);
   shop.empty();
   assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50']);
+});
+
+test('the cart says how many different products it holds, and nothing when it is empty', async () => {
+  const shop = await openShop({ mugs: 3 });
+  const line = () => (shop.hidden('#product-count') ? null : shop.text('#product-count'));
+  assert.equal(line(), '1 product');
+  shop.products()[1].add.onclick();
+  assert.equal(shop.text('#cart-heading'), 'Cart (4)');
+  assert.equal(line(), '2 products');
+  shop.removeMug();
+  assert.equal(line(), '2 products');
+  shop.empty();
+  assert.equal(line(), null);
+  shop.undo();
+  assert.equal(line(), '2 products');
 });
 
 test('Undo brings back the products, amounts and coupon of an emptied cart', async () => {
