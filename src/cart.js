@@ -25,6 +25,12 @@ export function itemCount(cart) {
   return cart.reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// What the cart page says about how many different products are in the cart.
+export function productCountNote(cart) {
+  if (cart.length === 0) return '';
+  return cart.length === 1 ? '1 product' : `${cart.length} products`;
+}
+
 export function lineTotal(item) {
   return item.price * item.quantity;
 }

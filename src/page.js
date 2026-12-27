@@ -1,4 +1,4 @@
-import { canAdd, addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
+import { canAdd, addItem, removeItem, emptyCart, itemCount, productCountNote, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
 import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
 import { products } from './products.js';
 
@@ -36,6 +36,9 @@ function draw() {
     row(productLabel(cart, p), 'Add', () => { cart = addItem(cart, p); }, !canAdd(cart, p))));
   const count = itemCount(cart);
   document.querySelector('#cart-heading').textContent = count ? `Cart (${count})` : 'Cart';
+  const productCount = document.querySelector('#product-count');
+  productCount.textContent = productCountNote(cart);
+  productCount.hidden = productCount.textContent === '';
   document.querySelector('#cart').replaceChildren(...cart.map(item =>
     row(`${item.name} × ${item.quantity} ${money(lineTotal(item))}`, 'Remove', () => { cart = removeItem(cart, item.id); })));
   if (cart.length === 0) {
