@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const unknown = 'We do not know this coupon.';
-const tooSmall = 'This coupon needs a cart of $20.00 or more.';
+const tooSmall = 'This coupon needs a cart of $20.00 or more. $8.00 more is needed.';
 let visits = 0;
 
 function element() {
@@ -92,6 +92,18 @@ test('the smallest cart for a coupon is named while typing', async () => {
   assert.equal(shop.note(), '');
   shop.change('WELCOME10');
   assert.equal(shop.note(), tooSmall);
+});
+
+test('what is missing for a coupon follows the cart, and goes at exactly the needed amount', async () => {
+  const shop = await openShop({ mugs: 2, coupon: 'HALF' });
+  const addTea = () => shop.products()[1].add.onclick();
+  assert.equal(shop.note(), 'This coupon needs a cart of $50.00 or more. $26.00 more is needed.');
+  for (let i = 0; i < 3; i++) addTea();
+  assert.equal(shop.note(), 'This coupon needs a cart of $50.00 or more. $6.50 more is needed.');
+  addTea();
+  assert.equal(shop.note(), '');
+  assert.equal(shop.text('#saving'), 'You save $25.00');
+  assert.equal(shop.text('#total'), '$25.00');
 });
 
 test('the coupon note follows the cart after the field is left', async () => {
