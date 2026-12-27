@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
+import { money } from '../src/cart.js';
 
 const root = new URL('../', import.meta.url);
 let server;
@@ -40,6 +41,7 @@ test('the shop page and its scripts are served as before', async () => {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/?from=mail': ['index.html', 'text/html; charset=utf-8'],
     '/src/cart.js': ['src/cart.js', 'text/javascript'],
+    '/src/products.js': ['src/products.js', 'text/javascript'],
     '/src/page.js': ['src/page.js', 'text/javascript'],
   };
   for (const [path, [file, type]] of Object.entries(expected)) {
@@ -54,4 +56,34 @@ test('an unknown address answers 404', async () => {
   const response = await fetch(`${address}/healthy`);
   assert.equal(response.status, 404);
   assert.equal(await response.text(), 'Not found');
+});
+
+test('GET /products answers a JSON list of id, name and price in whole cents', async () => {
+  const response = await fetch(`${address}/products`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'application/json');
+  const list = await response.json();
+  assert.ok(Array.isArray(list) && list.length > 0);
+  for (const product of list) {
+    assert.deepEqual(Object.keys(product), ['id', 'name', 'price']);
+    assert.equal(typeof product.id, 'string');
+    assert.equal(typeof product.name, 'string');
+    assert.ok(Number.isInteger(product.price), product.id);
+  }
+});
+
+test('GET /products lists the products the page shows, in the same order', async () => {
+  const element = () => ({
+    value: '', children: [],
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  const elements = {};
+  globalThis.window = globalThis;
+  globalThis.document = { querySelector: selector => (elements[selector] ??= element()), createElement: element };
+  await import('../src/page.js');
+  const shown = elements['#products'].children.map(row => row.children[0]);
+  const list = await (await fetch(`${address}/products`)).json();
+  assert.equal(shown.length, list.length);
+  list.forEach(({ name, price }, i) => assert.ok(shown[i].startsWith(`${name} ${money(price)}`), shown[i]));
 });

@@ -1,11 +1,7 @@
 import { canAdd, addItem, removeItem, emptyCart, itemCount, lineTotal, total, discount, money, productLabel, savingNote, couponNote, deliveryNote } from './cart.js';
 import { saveCart, loadCart, saveCoupon, loadCoupon } from './saved-cart.js';
+import { products } from './products.js';
 
-const products = [
-  { id: 'mug', name: 'Mug', price: 1200 },
-  { id: 'tea', name: 'Tea', price: 650 },
-  { id: 'coffee', name: 'Coffee', price: 900 },
-];
 let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
 coupon.value = loadCoupon();
