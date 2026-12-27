@@ -10,6 +10,7 @@ let cart = loadCart(products);
 const coupon = document.querySelector('#coupon');
 coupon.value = loadCoupon();
 let typingCoupon = false;
+let emptied = null;
 
 function row(text, label, onClick, disabled = false) {
   const li = document.createElement('li');
@@ -34,6 +35,7 @@ function finishCoupon() {
 }
 
 function draw() {
+  if (cart.length > 0) emptied = null;
   document.querySelector('#products').replaceChildren(...products.map(p =>
     row(productLabel(cart, p), 'Add', () => { cart = addItem(cart, p); }, !canAdd(cart, p))));
   const count = itemCount(cart);
@@ -46,6 +48,7 @@ function draw() {
     document.querySelector('#cart').append(li);
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
+  document.querySelector('#undo-empty').hidden = emptied === null;
   document.querySelector('#delivery').textContent = deliveryNote(cart, coupon.value);
   document.querySelector('#total-line').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
@@ -57,7 +60,17 @@ function draw() {
   saveCoupon(coupon.value);
 }
 
-document.querySelector('#empty-cart').onclick = () => { cart = emptyCart(); coupon.value = ''; draw(); };
+document.querySelector('#empty-cart').onclick = () => {
+  emptied = { cart, code: coupon.value };
+  cart = emptyCart();
+  coupon.value = '';
+  draw();
+};
+document.querySelector('#undo-empty').onclick = () => {
+  cart = emptied.cart;
+  coupon.value = emptied.code;
+  draw();
+};
 coupon.oninput = () => { typingCoupon = true; draw(); };
 coupon.onblur = finishCoupon;
 coupon.onkeydown = event => { if (event.key === 'Enter') finishCoupon(); };

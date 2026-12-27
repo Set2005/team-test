@@ -38,6 +38,9 @@ async function openShop({ mugs = 0, coupon = '' } = {}) {
     addMug: () => button('#products').onclick(),
     removeMug: () => button('#cart').onclick(),
     empty: () => find('#empty-cart').onclick(),
+    undo: () => find('#undo-empty').onclick(),
+    canUndo: () => !find('#undo-empty').hidden,
+    saved: key => saved.get(key),
   };
 }
 
@@ -55,6 +58,34 @@ test('each product shows how many are in the cart, and follows adding, removing 
   assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50 (1 in cart)']);
   shop.empty();
   assert.deepEqual(labels(), ['Mug $12.00', 'Tea $6.50']);
+});
+
+test('Undo brings back the products, amounts and coupon of an emptied cart', async () => {
+  const shop = await openShop({ mugs: 2, coupon: 'WELCOME10' });
+  shop.products()[1].add.onclick();
+  assert.equal(shop.canUndo(), false);
+  shop.empty();
+  assert.equal(shop.canUndo(), true);
+  assert.equal(shop.text('#cart-heading'), 'Cart');
+  assert.equal(shop.code(), '');
+  shop.undo();
+  assert.equal(shop.canUndo(), false);
+  assert.deepEqual(shop.products().slice(0, 2).map(product => product.text), ['Mug $12.00 (2 in cart)', 'Tea $6.50 (1 in cart)']);
+  assert.equal(shop.code(), 'WELCOME10');
+  assert.equal(shop.text('#saving'), 'You save $3.05');
+  assert.equal(shop.text('#total'), '$27.45');
+  assert.equal(shop.saved('cart'), '[{"id":"mug","quantity":2},{"id":"tea","quantity":1}]');
+  assert.equal(shop.saved('coupon'), 'WELCOME10');
+});
+
+test('Undo goes away once something is added, and does not come back when that is removed', async () => {
+  const shop = await openShop({ mugs: 2 });
+  shop.empty();
+  shop.addMug();
+  assert.equal(shop.canUndo(), false);
+  shop.removeMug();
+  assert.equal(shop.text('#cart-heading'), 'Cart');
+  assert.equal(shop.canUndo(), false);
 });
 
 test('typing a valid coupon never calls it unknown, and the amounts follow', async () => {
