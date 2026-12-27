@@ -72,7 +72,8 @@ export function couponNote(cart, code, typing = false) {
   if (code.trim() === '') return '';
   const coupon = findCoupon(code);
   if (!coupon) return typing ? '' : 'We do not know this coupon.';
-  return total(cart) < coupon.minimum ? `This coupon needs a cart of ${money(coupon.minimum)} or more.` : '';
+  const missing = coupon.minimum - total(cart);
+  return missing > 0 ? `This coupon needs a cart of ${money(coupon.minimum)} or more. ${money(missing)} more is needed.` : '';
 }
 
 const freeDeliveryFrom = 5000;

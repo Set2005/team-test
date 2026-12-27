@@ -104,11 +104,19 @@ test('the coupon note says when we do not have the code', () => {
   assert.equal(couponNote([], 'NOPE'), 'We do not know this coupon.');
 });
 
-test('the coupon note says how much the cart has to come to', () => {
-  assert.equal(couponNote([{ ...mug, quantity: 1 }], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more.');
-  assert.equal(couponNote([{ ...mug, quantity: 1 }], ' welcome10 '), 'This coupon needs a cart of $20.00 or more.');
-  assert.equal(couponNote([{ ...mug, quantity: 2 }], 'HALF'), 'This coupon needs a cart of $50.00 or more.');
-  assert.equal(couponNote([], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more.');
+test('the coupon note says how much the cart has to come to and how much is missing', () => {
+  assert.equal(couponNote([{ ...mug, quantity: 1 }], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more. $8.00 more is needed.');
+  assert.equal(couponNote([{ ...mug, quantity: 1 }], ' welcome10 '), 'This coupon needs a cart of $20.00 or more. $8.00 more is needed.');
+  assert.equal(couponNote([{ ...mug, quantity: 2 }], 'HALF'), 'This coupon needs a cart of $50.00 or more. $26.00 more is needed.');
+  assert.equal(couponNote([], 'WELCOME10'), 'This coupon needs a cart of $20.00 or more. $20.00 more is needed.');
+});
+
+test('at exactly the needed amount the coupon counts and nothing is missing, one cent below it does not', () => {
+  const costing = price => [{ id: 'pen', name: 'Pen', price, quantity: 1 }];
+  assert.equal(couponNote(costing(2000), 'WELCOME10'), '');
+  assert.equal(discount(costing(2000), 'WELCOME10'), 200);
+  assert.equal(couponNote(costing(1999), 'WELCOME10'), 'This coupon needs a cart of $20.00 or more. $0.01 more is needed.');
+  assert.equal(discount(costing(1999), 'WELCOME10'), 0);
 });
 
 test('there is no coupon note when the field is empty or the coupon counts', () => {
