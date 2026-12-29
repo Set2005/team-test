@@ -94,6 +94,26 @@ test('Undo brings back the products, amounts and coupon of an emptied cart', asy
   assert.equal(shop.saved('coupon'), 'WELCOME10');
 });
 
+test('emptying the cart says thank you, until something is added again', async () => {
+  const shop = await openShop({ mugs: 2 });
+  const line = () => (shop.hidden('#emptied-note') ? null : shop.text('#emptied-note'));
+  assert.equal(line(), null);
+  shop.removeMug();
+  shop.removeMug();
+  assert.equal(line(), null);
+  shop.addMug();
+  shop.empty();
+  assert.equal(line(), 'Your cart is empty now. See you soon.');
+  shop.addMug();
+  assert.equal(line(), null);
+  shop.removeMug();
+  assert.equal(line(), null);
+  shop.addMug();
+  shop.empty();
+  shop.undo();
+  assert.equal(line(), null);
+});
+
 test('Undo goes away once something is added, and does not come back when that is removed', async () => {
   const shop = await openShop({ mugs: 2 });
   shop.empty();

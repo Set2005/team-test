@@ -48,6 +48,9 @@ function draw() {
   }
   document.querySelector('#empty-cart').hidden = cart.length === 0;
   document.querySelector('#undo-empty').hidden = emptied === null;
+  const emptiedNote = document.querySelector('#emptied-note');
+  emptiedNote.textContent = emptied === null ? '' : 'Your cart is empty now. See you soon.';
+  emptiedNote.hidden = emptied === null;
   document.querySelector('#delivery').textContent = deliveryNote(cart, coupon.value);
   document.querySelector('#total-line').hidden = cart.length === 0;
   document.querySelector('#total').textContent = money(total(cart) - discount(cart, coupon.value));
