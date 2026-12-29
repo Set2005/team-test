@@ -52,6 +52,12 @@ test('the shop page and its scripts are served as before', async () => {
   }
 });
 
+test('the shop page ends with the opening hours', async () => {
+  const html = await (await fetch(address)).text();
+  const lines = html.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '\n').split('\n').map(line => line.trim()).filter(Boolean);
+  assert.equal(lines.at(-1), 'Open Monday to Friday, 7:30 to 16:00');
+});
+
 test('an unknown address answers 404', async () => {
   const response = await fetch(`${address}/healthy`);
   assert.equal(response.status, 404);
