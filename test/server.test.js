@@ -55,7 +55,7 @@ test('the shop page and its scripts are served as before', async () => {
 test('the shop page ends with the opening hours and then this week’s notice, the only one', async () => {
   const html = await (await fetch(address)).text();
   const lines = html.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '\n').split('\n').map(line => line.trim()).filter(Boolean);
-  const notice = 'Notice 202612301127: fresh tea has arrived';
+  const notice = 'Notice 202612310806: fresh tea has arrived';
   assert.deepEqual(lines.slice(-2), ['Open Monday to Friday, 7:30 to 16:00', notice]);
   assert.deepEqual(lines.filter(line => line.startsWith('Notice')), [notice]);
 });
